@@ -6,6 +6,24 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- `otelscrub`: `NewHandler` wraps a `log/slog` handler and scrubs each record
+  before passing it on: the message and string values go through the text
+  rules; errors, Stringers and other `Any` values are rendered to text and
+  scrubbed; numbers under a sensitive key become the placeholder; groups,
+  including those added with `WithAttrs`, are scrubbed recursively.
+- `otelscrub`: `BenchmarkScrub1KB` and `BenchmarkScrub64KB` (no figures
+  published).
+
+### Fixed
+
+- README: the Limitations list still said PEM private-key blocks are not
+  detected; they have been redacted since 0.2.0.
+- CHANGELOG: the 0.1.0 section was headed 0.2.0.
+
 ## [0.2.0] - 2026-12-10
 
 ### Changed
@@ -41,7 +59,7 @@ uses [Semantic Versioning](https://semver.org/).
   a CRLF line ending, and a backslash before the line ending no longer
   carries the value onto the next line (found by `FuzzScrubJSONLines`).
 
-## [0.2.0] - 2026-12-10
+## [0.1.0] - 2026-12-06
 
 Rewrite of a placeholder repository into a working library and CLI.
 
