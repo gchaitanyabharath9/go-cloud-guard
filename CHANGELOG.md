@@ -17,6 +17,13 @@ uses [Semantic Versioning](https://semver.org/).
   including those added with `WithAttrs`, are scrubbed recursively.
 - `otelscrub`: `BenchmarkScrub1KB` and `BenchmarkScrub64KB` (no figures
   published).
+- `otelscrub`: `pwd` is a sensitive key (#16, thanks @Furox-Art).
+- Container image `ghcr.io/gchaitanyabharath9/go-telemetry-redact` for
+  `linux/amd64` and `linux/arm64`: static binary on distroless, non-root, with
+  `LICENSE` and the Go standard library license. Published only after
+  `docker/e2e.sh` (redaction rules, the mTLS relay with generated certificates,
+  SIGTERM shutdown, image properties) passes on both architectures and a Trivy
+  scan; SBOM and provenance attached.
 
 ### Fixed
 
