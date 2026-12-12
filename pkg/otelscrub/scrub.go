@@ -61,6 +61,7 @@ type Config struct {
 	KeyValues       bool // KEY=VALUE, KEY: VALUE and "key":"value"
 	BearerTokens    bool // Bearer <token>
 	AWSAccessKeyIDs bool // AKIA... / ASIA...
+	GitHubTokens    bool // ghp_/gho_/ghs_... and github_pat_...
 	Emails          bool // local@domain.tld
 	PEMPrivateKeys  bool // body of -----BEGIN ... PRIVATE KEY----- blocks
 }
@@ -75,8 +76,11 @@ func DefaultConfig() Config {
 		KeyValues:         true,
 		BearerTokens:      true,
 		AWSAccessKeyIDs:   true,
-		Emails:            true,
-		PEMPrivateKeys:    true,
+		// GitHub tokens are opt-in: the shapes are short and a false
+		// positive on one would hide text that is not a secret.
+		GitHubTokens:   false,
+		Emails:         true,
+		PEMPrivateKeys: true,
 	}
 }
 
@@ -136,7 +140,11 @@ var (
 	keySepRe   = regexp.MustCompile(`([A-Za-z0-9_.\-]+)(["']?)[ \t]*([=:])[ \t]*`)
 	bearerRe   = regexp.MustCompile(`(?i)\b(bearer)([ \t]+)([A-Za-z0-9\-._~+/]{8,}=*)`)
 	awsKeyIDRe = regexp.MustCompile(`\b(?:AKIA|ASIA)[A-Z0-9]{16}\b`)
-	emailRe    = regexp.MustCompile(`[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}`)
+	// Classic, OAuth, server and user tokens: a prefix and 36 characters.
+	githubTokenRe = regexp.MustCompile(`\b(?:ghp|gho|ghs|ghu)_[A-Za-z0-9]{36}\b`)
+	// Fine-grained personal access tokens: a 22 + 59 character body.
+	githubFineGrainedRe = regexp.MustCompile(`\bgithub_pat_[A-Za-z0-9]{22}_[A-Za-z0-9]{59}\b`)
+	emailRe             = regexp.MustCompile(`[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}`)
 )
 
 // authSchemes are kept visible when they prefix a sensitive value, e.g.
@@ -158,6 +166,10 @@ func (s *Scrubber) Scrub(text string) string {
 	}
 	if s.cfg.AWSAccessKeyIDs {
 		out = awsKeyIDRe.ReplaceAllString(out, s.placeholder)
+	}
+	if s.cfg.GitHubTokens {
+		out = githubFineGrainedRe.ReplaceAllString(out, s.placeholder)
+		out = githubTokenRe.ReplaceAllString(out, s.placeholder)
 	}
 	if s.cfg.Emails {
 		out = emailRe.ReplaceAllString(out, s.placeholder)
