@@ -50,3 +50,20 @@ func ExampleNew() {
 	// Output:
 	// token_count=12 api_token=***
 }
+
+func ExampleScrubber_ScrubJSON() {
+	cfg := otelscrub.DefaultConfig()
+	cfg.Placeholder = "***"
+	cfg.AllowKeys = []string{"token_count"}
+	s, err := otelscrub.New(cfg)
+	if err != nil {
+		panic(err)
+	}
+	out, err := s.ScrubJSON([]byte(`{"token_count":12,"password":"sample-value","message":"hello"}`))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(string(out))
+	// Output:
+	// {"token_count":12,"password":"***","message":"hello"}
+}
