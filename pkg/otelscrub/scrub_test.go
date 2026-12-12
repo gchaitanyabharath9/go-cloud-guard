@@ -198,3 +198,44 @@ func TestPEMPrivateKeysCanBeDisabled(t *testing.T) {
 		t.Fatalf("PEMPrivateKeys=false still redacted: %q", got)
 	}
 }
+
+func TestScrubGitHubTokens(t *testing.T) {
+	classic := "ghp_" + strings.Repeat("aB3", 12) // 36 characters
+	oauth := "gho_" + strings.Repeat("Z9y", 12)   // 36 characters
+	server := "ghs_" + strings.Repeat("0kL", 12)  // 36 characters
+	fineGrained := "github_pat_" + strings.Repeat("A", 22) + "_" + strings.Repeat("b1", 29) + "c"
+
+	cfg := DefaultConfig()
+	cfg.GitHubTokens = true
+	s, err := New(cfg)
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+
+	cases := []struct{ name, in, want string }{
+		{"classic", "token " + classic + " end", "token " + DefaultPlaceholder + " end"},
+		{"oauth", "x " + oauth, "x " + DefaultPlaceholder},
+		{"server", server + " used", DefaultPlaceholder + " used"},
+		{"fine grained", `key="` + fineGrained + `"`, `key="` + DefaultPlaceholder + `"`},
+		{"too short", "ghp_" + strings.Repeat("a", 35), "ghp_" + strings.Repeat("a", 35)},
+		{"other prefix", "ghx_" + strings.Repeat("a", 36), "ghx_" + strings.Repeat("a", 36)},
+		{"fine grained missing body", "github_pat_" + strings.Repeat("A", 22), "github_pat_" + strings.Repeat("A", 22)},
+		{"in a sentence", "the " + classic + " leaked", "the " + DefaultPlaceholder + " leaked"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := s.Scrub(tc.in); got != tc.want {
+				t.Fatalf("Scrub(%q) = %q, want %q", tc.in, got, tc.want)
+			}
+		})
+	}
+
+	// Off by default: the default configuration leaves these tokens alone.
+	defaultScrubber, err := New(DefaultConfig())
+	if err != nil {
+		t.Fatalf("New(default): %v", err)
+	}
+	if got := defaultScrubber.Scrub("token " + classic); got != "token "+classic {
+		t.Fatalf("default config changed a GitHub token: %q", got)
+	}
+}

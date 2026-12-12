@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `otelscrub`: `Config.GitHubTokens` (off in `DefaultConfig`) replaces GitHub
+  token shapes with the placeholder: `ghp_`, `gho_`, `ghs_` and `ghu_`
+  followed by 36 characters, and `github_pat_` with its 22 + 59 character body
+  (#26).
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

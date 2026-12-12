@@ -138,7 +138,7 @@ Raw output: [upgrade-evidence/bench-otelscrub-2026-12-11.txt](upgrade-evidence/b
 
 ## Limitations
 
-- Pattern-based: secrets that are not behind a recognised key, bearer scheme, AWS key-id shape or e-mail shape (for example a bare password in free text, cloud keys other than AWS access key ids, phone numbers) are not detected.
+- Pattern-based: secrets that are not behind a recognised key, bearer scheme, AWS key-id shape, GitHub token shape (opt-in) or e-mail shape (for example a bare password in free text, cloud keys other than AWS access key ids, phone numbers) are not detected.
 - Key matching is word-based: `token_count=5` is redacted unless allow-listed, and an unusual key such as `pin` is not redacted unless configured.
 - An unquoted value containing a terminator (space, comma, `}` and so on) is only redacted up to that character.
 - `KEY: VALUE` matching can redact the next word in prose such as `password: see docs`.
